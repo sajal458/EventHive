@@ -14,7 +14,7 @@ const bookTickets=async (req: Request,res: Response)=>{
       });
     }
 
-    const result=await bookingServices.bookTicketsIntoDb(id, req.body);
+    const result=await bookingServices.bookTicketsIntoDb(id , req.body);
 
     if (!result.data){
       return res.status(result.statusCode).json({
