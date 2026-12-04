@@ -78,29 +78,20 @@ const updateEventFromDB = async (
 
   const result = await pool.query(
     `
-    UPDATE events
-    SET
-      title = COALESCE($1, title),
-      description = COALESCE($2, description),
-      category = COALESCE($3, category),
-      date = COALESCE($4, date),
-      location = COALESCE($5, location),
-
-      total_seats = COALESCE($6, total_seats),
-
-      available_seats = COALESCE($6, total_seats)
-        - (total_seats - available_seats),
-
-      price = COALESCE($7, price),
-      updated_at = NOW()
-
-    WHERE id = $8
-    AND (
-      $6 IS NULL
-      OR $6 >= (total_seats - available_seats)
-    )
-
-    RETURNING *
+   UPDATE events
+SET
+  title = COALESCE($1, title),
+  description = COALESCE($2, description),
+  category = COALESCE($3, category),
+  date = COALESCE($4, date),
+  location = COALESCE($5, location),
+  total_seats = COALESCE($6::int, total_seats),
+  available_seats = COALESCE($6::int, total_seats) - (total_seats - available_seats),
+  price = COALESCE($7::numeric, price),
+  updated_at = NOW()
+WHERE id = $8
+  AND ($6::int IS NULL OR $6::int >= (total_seats - available_seats))
+RETURNING *
     `,
     [
       title ?? null,
