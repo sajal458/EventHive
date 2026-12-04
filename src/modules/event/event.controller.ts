@@ -6,7 +6,7 @@ const createEvent = async (req: Request, res: Response) => {
   try {
     const payload = {
       ...req.body,
-      organizer_id: req.user?.user_id,
+      organizer_id: req.user?.id,
     };
 
     const result = await eventService.createEventInDb(payload);
@@ -73,7 +73,7 @@ const updateEvent = async (req: Request, res: Response) => {
     const { id } = req.params;
     const payload = req.body;
 
-    // Check empty request body
+    
     if (!payload || Object.keys(payload).length === 0) {
       return res.status(400).json({
         success: false,
@@ -159,7 +159,15 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    
+        const found = await eventService.getSingleEventDB(id as string);
+
+        if (found.rowCount === 0) {
+        return res.status(404).json({ success: false, message: "Event not found" });
+          }
+
+if (found.rows[0].organizer_id !== req.user?.id) {
+  return res.status(403).json({ success: false, message: "You are not the owner of this event" });
+}
     const result = await eventService.updateEventFromDB(payload,id as string);
 
     
@@ -196,34 +204,69 @@ const updateEvent = async (req: Request, res: Response) => {
   }
 };
 
+// const deleteEvent = async (req: Request, res: Response) => {
+//   try {
+//     const { id } = req.params;
+//     const organizerId = req.user?.user_id;
+//     console.log(id,"   " ,organizerId);
+    
+//     const result = await eventService.deleteEvent(id as string,organizerId as string);
+    
+//     if (result.rowCount === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Event not found",
+//       });
+//     }
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Event deleted successfully",
+//       data : result
+//     });
+//   } catch (error: any) {
+//     res.status(500).json({
+//       success: false,
+//       message: error?.message,
+//       error: error,
+//     });
+//   }
+// };
+
 const deleteEvent = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const organizerId = req.user?.user_id;
-    console.log(id,"   " ,organizerId);
-    
-    const result = await eventService.deleteEvent(id as string,organizerId as string);
-    
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
+    const id = req.params.id as string;
+    const found = await eventService.getSingleEventDB(id);
+
+    if (found.rowCount === 0) {
+      return res.status(404).json({ success: false, message: "Event not found" });
     }
 
-    res.status(200).json({
-      success: true,
-      message: "Event deleted successfully",
-      data : result
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+    if (found.rows[0].organizer_id !== req.user?.id) {
+      return res.status(403).json({ success: false, message: "You are not the owner of this event" });
+    }
+
+    
+    const bookings = await pool.query(
+      `select id from bookings where event_id = $1 and status = 'confirmed'`,
+      [id]
+    );
+
+    if (bookings.rows.length > 0) {
+      return res.status(400).json({ success: false, message: "Event has confirmed bookings" });
+    }
+
+    await eventService.deleteEvent(id, req.user?.id);
+
+    res.status(200).json({ success: true, message: "Event deleted successfully", data: null });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
+
+
+
+
 
 export const eventController = {
   createEvent,

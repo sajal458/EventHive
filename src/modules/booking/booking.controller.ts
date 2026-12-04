@@ -4,7 +4,7 @@ import { bookingServices } from "./booking.service";
 
 const bookTickets=async (req: Request,res: Response)=>{
   try {
-    const id = req.user?.user_id;
+    const id = req.user?.id;
     const { event_id, tickets_booked } = req.body;
 
     if (!event_id || !tickets_booked || tickets_booked <= 0) {
@@ -39,7 +39,7 @@ const bookTickets=async (req: Request,res: Response)=>{
 
 const getUserBookings = async (req: Request, res: Response) => {
   try {
-    const userId = req.user!.user_id;
+    const userId = req.user!.id;
     const result = await bookingServices.getUserBookingsFromDb(userId);
 
     res.status(200).json({
@@ -66,7 +66,7 @@ const cancelBooking =async (req: Request, res: Response) => {
       });
     }
 
-    const userId=req.user?.user_id;
+    const userId=req.user?.id;
     const result=await bookingServices.cancelBookingInDb(bookingId, userId);
 
     if (!result.data){

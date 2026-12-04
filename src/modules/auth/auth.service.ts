@@ -37,10 +37,10 @@ const loginUser=async(payload :{email:string,password:string})=>{
       throw new Error("Invalid password")
     }
 
-    const jwtPayload={
-      user_id : user.rows[0].id,
-      role : user.rows[0].role
-    }
+    const jwtPayload = {
+  id: user.rows[0].id, 
+  role: user.rows[0].role,
+};
 
   const options: SignOptions = {
     expiresIn: config.jwt_expire_in ?? '7d'
