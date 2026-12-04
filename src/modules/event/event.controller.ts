@@ -56,6 +56,7 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
     res.status(200).json({
       success: true,
+      message:"Events retrieved successfully",
       data: event.rows[0],
     });
   } catch (error: any) {
