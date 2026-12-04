@@ -204,34 +204,6 @@ if (found.rows[0].organizer_id !== req.user?.id) {
   }
 };
 
-// const deleteEvent = async (req: Request, res: Response) => {
-//   try {
-//     const { id } = req.params;
-//     const organizerId = req.user?.user_id;
-//     console.log(id,"   " ,organizerId);
-    
-//     const result = await eventService.deleteEvent(id as string,organizerId as string);
-    
-//     if (result.rowCount === 0) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Event not found",
-//       });
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       message: "Event deleted successfully",
-//       data : result
-//     });
-//   } catch (error: any) {
-//     res.status(500).json({
-//       success: false,
-//       message: error?.message,
-//       error: error,
-//     });
-//   }
-// };
 
 const deleteEvent = async (req: Request, res: Response) => {
   try {

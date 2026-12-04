@@ -6,7 +6,7 @@ EventHive is a REST API for managing events and ticket bookings. Organizers crea
 
 - **Repository:** https://github.com/sajal458/EventHive
 - **Live API:** https://new-folder-6-sajal-c254.vercel.app
-- **Interview Video:** ADD_YOUR_VIDEO_LINK
+- **Interview Video:** https://drive.google.com/drive/folders/1FiKHAOTEw7E6WaLQ1viJTmdu6RDPC7wJ?usp=sharing
 
 ## Features
 
